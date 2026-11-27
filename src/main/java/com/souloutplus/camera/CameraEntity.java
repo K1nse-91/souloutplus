@@ -8,13 +8,13 @@ import net.minecraft.client.multiplayer.chat.ChatAbilities;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
 public class CameraEntity extends LocalPlayer {
     public CameraEntity(Minecraft minecraft, ClientLevel level, ClientPacketListener connection,
                         StatsCounter stats, ClientRecipeBook recipeBook,
-                        net.minecraft.world.entity.player.Input input, ChatAbilities chatAbilities) {
+                        Input input, ChatAbilities chatAbilities) {
         super(minecraft, level, connection, stats, recipeBook, input, false, chatAbilities);
         this.noPhysics = true;
     }
@@ -40,7 +40,8 @@ public class CameraEntity extends LocalPlayer {
         float pitch = Mth.clamp(this.getXRot() + pitchChange * 0.15F, -90F, 90F);
         this.setCameraRotations(yaw, pitch);
     }
-    public void applyMotion(double forward, double up, double strafe, double scale) {
+
+    public Vec3 toWorldMotion(double forward, double up, double strafe, double scale) {
         float yaw = this.getYRot();
         double xFactor = Math.sin(yaw * Math.PI / 180.0);
         double zFactor = Math.cos(yaw * Math.PI / 180.0);
@@ -48,9 +49,12 @@ public class CameraEntity extends LocalPlayer {
         double x = (strafe * zFactor - forward * xFactor) * scale;
         double y = up * scale;
         double z = (forward * zFactor + strafe * xFactor) * scale;
+        return new Vec3(x, y, z);
+    }
 
-        this.setDeltaMovement(new Vec3(x, y, z));
-        this.move(MoverType.SELF, this.getDeltaMovement());
+    public void moveBy(Vec3 motion) {
+        this.setDeltaMovement(motion);
+        this.setPos(this.getX() + motion.x, this.getY() + motion.y, this.getZ() + motion.z);
     }
 
     public void updateLastTickPosition() {
@@ -65,7 +69,11 @@ public class CameraEntity extends LocalPlayer {
         this.yRotO = this.getYRot();
         this.yHeadRotO = this.yHeadRot;
         this.yBodyRotO = this.yBodyRot;
+        this.moveDist = 0F;
+        this.avatarState().tick(this.position(), Vec3.ZERO);
+        this.avatarState().resetBob();
     }
+
     public void snapTo(double x, double y, double z, float yaw, float pitch) {
         this.absSnapTo(x, y, z);
         this.setCameraRotations(yaw, pitch);

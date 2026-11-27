@@ -12,8 +12,15 @@
     "MixinLevelExtractor",
     "MixinLevelRenderBody",
     "MixinMultiPlayerGameMode",
+    "MixinPlayer",
     "MixinGuiCameraPlayer",
+    "MixinAbstractContainerScreen",
+    "MixinCamera",
+    "MixinScreenEffectRenderer",
+    "MixinLightmapExtractor",
     "MixinMinecraft",
+    "MixinMouseHandler",
+    "MixinInventory",
     "malilib.MixinConfigBase"
   ],
   "injectors": {

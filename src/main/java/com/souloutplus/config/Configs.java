@@ -3,16 +3,13 @@ package com.souloutplus.config;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.souloutplus.I18n;
 import com.souloutplus.SoulOutPlus;
-import com.souloutplus.builder.BooleanConfigBuilder;
-import com.souloutplus.builder.DoubleConfigBuilder;
-import com.souloutplus.builder.HotkeyConfigBuilder;
-import com.souloutplus.builder.OptionListConfigBuilder;
+import com.souloutplus.compat.MalilibCompat;
 import com.souloutplus.enums.CrosshairSource;
+import com.souloutplus.enums.HotbarSwitchMode;
 import com.souloutplus.enums.PlacementProtocol;
-import com.souloutplus.enums.PreviewStyle;
 import fi.dy.masa.malilib.config.ConfigManager;
+import fi.dy.masa.malilib.config.ConfigUtils;
 import fi.dy.masa.malilib.config.IConfigBase;
 import fi.dy.masa.malilib.config.IConfigHandler;
 import fi.dy.masa.malilib.config.options.ConfigBoolean;
@@ -22,14 +19,18 @@ import fi.dy.masa.malilib.config.options.ConfigOptionList;
 import fi.dy.masa.malilib.event.InputEventHandler;
 import fi.dy.masa.malilib.hotkeys.IHotkey;
 import fi.dy.masa.malilib.hotkeys.KeybindSettings;
-import net.minecraft.client.Minecraft;
+import fi.dy.masa.malilib.registry.Registry;
+import fi.dy.masa.malilib.util.data.ModInfo;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import static com.souloutplus.builder.Builders.*;
+import static com.souloutplus.builder.Builders.bool;
+import static com.souloutplus.builder.Builders.doubleValue;
+import static com.souloutplus.builder.Builders.hotkey;
+import static com.souloutplus.builder.Builders.optionList;
 
 public class Configs implements IConfigHandler {
     private static final Configs INSTANCE = new Configs();
@@ -57,6 +58,8 @@ public class Configs implements IConfigHandler {
     public static class Generic {
         public static final ConfigOptionList CROSSHAIR_SOURCE = optionList("crosshairSource")
                 .defaultValue(CrosshairSource.SOUL).build();
+        public static final ConfigOptionList HOTBAR_SWITCH_MODE = optionList("hotbarSwitchMode")
+                .defaultValue(HotbarSwitchMode.NORMAL).build();
         public static final ConfigDouble CAMERA_SPEED = doubleValue("cameraSpeed")
                 .defaultValue(0.7).range(0.05, 10).build();
         public static final ConfigBoolean CAMERA_INERTIA = bool("cameraInertia")
@@ -67,10 +70,15 @@ public class Configs implements IConfigHandler {
                 .defaultValue(true).build();
         public static final ConfigBoolean CONFLICT_GUARD = bool("conflictGuardNotice")
                 .defaultValue(true).build();
+        public static final ConfigBoolean AUTO_RETURN_ON_DAMAGE = bool("autoReturnOnDamage")
+                .defaultValue(true).build();
+        public static final ConfigDouble AUTO_RETURN_MIN_HEALTH = doubleValue("autoReturnMinHealth")
+                .defaultValue(20.0).range(0.5, 40.0).build();
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
-                CROSSHAIR_SOURCE, CAMERA_SPEED, CAMERA_INERTIA, REMEMBER_CAMERA_POS,
-                ENTITY_INTERACT, CONFLICT_GUARD
+                CROSSHAIR_SOURCE, HOTBAR_SWITCH_MODE, CAMERA_SPEED, CAMERA_INERTIA,
+                REMEMBER_CAMERA_POS, ENTITY_INTERACT, CONFLICT_GUARD,
+                AUTO_RETURN_ON_DAMAGE, AUTO_RETURN_MIN_HEALTH
         );
     }
 
@@ -103,27 +111,30 @@ public class Configs implements IConfigHandler {
                 .defaultValue(true).build();
         public static final ConfigBoolean SHIFT_PASSTHROUGH = bool("shiftStatePassthrough")
                 .defaultValue(true).build();
-        public static final ConfigBoolean REJECT_FLASH = bool("rejectedBlockFlash")
-                .defaultValue(true).build();
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 PLACEMENT_PROTOCOL, USE_CLIENT_PREDICTION, WAIT_SERVER_HEAD,
-                SHIFT_PASSTHROUGH, REJECT_FLASH
+                SHIFT_PASSTHROUGH
         );
     }
 
     public static class Render {
-        public static final ConfigBoolean GHOST_PREVIEW = bool("ghostPreview")
-                .defaultValue(true).build();
-        public static final ConfigOptionList PREVIEW_STYLE = optionList("previewStyle")
-                .defaultValue(PreviewStyle.ARROW).build();
-        public static final ConfigBoolean REACH_HUD = bool("reachHudIndicator")
-                .defaultValue(true).build();
         public static final ConfigBoolean SHOW_BODY = bool("showBodyInSoul")
                 .defaultValue(true).build();
+        public static final ConfigBoolean SHOW_HAND = bool("showHandInSoul")
+                .defaultValue(false).build();
+        public static final ConfigBoolean SHOW_HOTBAR = bool("showHotbarInSoul")
+                .defaultValue(true).build();
+        public static final ConfigBoolean SHOW_STATUS_BARS = bool("showStatusBarsInSoul")
+                .defaultValue(true).build();
+        public static final ConfigBoolean CLEAR_VISION = bool("clearVisionInSoul")
+                .defaultValue(true).build();
+        public static final ConfigBoolean SOUL_NIGHT_VISION = bool("soulNightVision")
+                .defaultValue(false).build();
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
-                GHOST_PREVIEW, PREVIEW_STYLE, REACH_HUD, SHOW_BODY
+                SHOW_BODY, SHOW_HAND, SHOW_HOTBAR, SHOW_STATUS_BARS,
+                CLEAR_VISION, SOUL_NIGHT_VISION
         );
     }
 
@@ -147,10 +158,10 @@ public class Configs implements IConfigHandler {
 
     @Override
     public void load() {
-        JsonElement jsonElement = com.souloutplus.compat.MalilibCompat.parseJsonFile(new File(FILE_PATH).toPath());
+        JsonElement jsonElement = MalilibCompat.parseJsonFile(new File(FILE_PATH).toPath());
         if (jsonElement != null && jsonElement.isJsonObject()) {
             JsonObject obj = jsonElement.getAsJsonObject();
-            fi.dy.masa.malilib.config.ConfigUtils.readConfigBase(obj, SoulOutPlus.MOD_ID, OPTIONS);
+            ConfigUtils.readConfigBase(obj, SoulOutPlus.MOD_ID, OPTIONS);
         }
     }
 
@@ -158,8 +169,8 @@ public class Configs implements IConfigHandler {
     public void save() {
         if ((CONFIG_DIR.exists() && CONFIG_DIR.isDirectory()) || CONFIG_DIR.mkdirs()) {
             JsonObject configRoot = new JsonObject();
-            fi.dy.masa.malilib.config.ConfigUtils.writeConfigBase(configRoot, SoulOutPlus.MOD_ID, OPTIONS);
-            com.souloutplus.compat.MalilibCompat.writeJsonToFile(configRoot, new File(FILE_PATH).toPath());
+            ConfigUtils.writeConfigBase(configRoot, SoulOutPlus.MOD_ID, OPTIONS);
+            MalilibCompat.writeJsonToFile(configRoot, new File(FILE_PATH).toPath());
         }
     }
 
@@ -167,19 +178,16 @@ public class Configs implements IConfigHandler {
 
     public static void init() {
         if (inited) {
-            return;  // 幂等：entrypoint + malilib InitializationHandler 都可能触达
+            return;
         }
         inited = true;
         Configs.INSTANCE.load();
         ConfigManager.getInstance().registerConfigHandler(SoulOutPlus.MOD_ID, Configs.INSTANCE);
         InputEventHandler.getKeybindManager().registerKeybindProvider(InputHandler.getInstance());
         InputEventHandler.getInputManager().registerKeyboardInputHandler(InputHandler.getInstance());
-        fi.dy.masa.malilib.registry.Registry.CONFIG_SCREEN.registerConfigScreenFactory(
-                new fi.dy.masa.malilib.util.data.ModInfo(SoulOutPlus.MOD_ID, SoulOutPlus.MOD_NAME, ConfigUi::new)
+        Registry.CONFIG_SCREEN.registerConfigScreenFactory(
+                new ModInfo(SoulOutPlus.MOD_ID, SoulOutPlus.MOD_NAME, ConfigUi::new)
         );
         HotkeysCallback.initCallbacks();
-    }
-    public static Minecraft client() {
-        return Minecraft.getInstance();
     }
 }

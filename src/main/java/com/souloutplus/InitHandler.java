@@ -3,6 +3,7 @@ package com.souloutplus;
 import com.souloutplus.camera.CameraState;
 import com.souloutplus.config.Configs;
 import com.souloutplus.interaction.ReachHelper;
+import com.souloutplus.network.ServuxBlockEntityClient;
 import com.souloutplus.render.ReachHudRenderer;
 import fi.dy.masa.malilib.event.InputEventHandler;
 import fi.dy.masa.malilib.event.RenderEventHandler;
@@ -17,7 +18,6 @@ public class InitHandler implements IInitializationHandler {
     @Override
     public void registerModHandlers() {
         Configs.init();
-        RenderEventHandler.getInstance().registerWorldLastRenderer(RENDERER);
         RenderEventHandler.getInstance().registerInGameGuiRenderer(RENDERER);
         TickHandler.getInstance().registerClientTickHandler(new IClientTickHandler() {
             @Override
@@ -27,6 +27,8 @@ public class InitHandler implements IInitializationHandler {
                     InputEventHandler.getKeybindManager().updateUsedKeys();
                 }
                 ReachHelper.tick();
+                ServuxBlockEntityClient.tick(mc);
+                CameraState.safetyTick();
                 if (mc.player == null || mc.level == null) {
                     CameraState.forceRemove();
                 }

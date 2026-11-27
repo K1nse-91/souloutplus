@@ -1,5 +1,6 @@
 package com.souloutplus;
 
+import com.souloutplus.network.ServuxBlockEntityClient;
 import fi.dy.masa.malilib.event.InitializationHandler;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ public class SoulOutPlus implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ServuxBlockEntityClient.init();
         InitializationHandler.getInstance().registerInitializationHandler(new InitHandler());
     }
 }

@@ -1,8 +1,10 @@
 package com.souloutplus.mixin;
 
+import com.souloutplus.camera.CameraEntity;
 import com.souloutplus.camera.CameraState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -10,11 +12,12 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 @Mixin(LevelExtractor.class)
 public abstract class MixinLevelExtractor {
 
     @Shadow
-    public abstract void setBlocksDirty(int minX, int minY, int minZ, int maxX, int maxY, int maxZ);
+    public abstract void setBlocksDirty(int minX, int minY, int maxX, int maxY, int minZ, int maxZ);
 
     @Unique
     private int souloutplus$lastCameraChunkX = Integer.MIN_VALUE;
@@ -25,8 +28,10 @@ public abstract class MixinLevelExtractor {
     @Inject(method = "extract", at = @At("HEAD"))
     private void souloutplus$trackCameraChunk(DeltaTracker deltaTracker, Camera camera, float partialTick,
                                               CallbackInfo ci) {
-        if (!CameraState.isSoulOut() || CameraState.getCamera() == null) return;
-        var cam = CameraState.getCamera();
+        if (!CameraState.isActive()) {
+            return;
+        }
+        CameraEntity cam = CameraState.getCamera();
 
         int chunkX = cam.getBlockX() >> 4;
         int chunkZ = cam.getBlockZ() >> 4;
@@ -36,7 +41,7 @@ public abstract class MixinLevelExtractor {
             return;
         }
         if (chunkX != this.souloutplus$lastCameraChunkX || chunkZ != this.souloutplus$lastCameraChunkZ) {
-            int viewDistance = net.minecraft.client.Minecraft.getInstance().options.renderDistance().get();
+            int viewDistance = Minecraft.getInstance().options.renderDistance().get();
             for (int cx = chunkX - viewDistance; cx <= chunkX + viewDistance; cx++) {
                 for (int cz = chunkZ - viewDistance; cz <= chunkZ + viewDistance; cz++) {
                     boolean newColumn = Math.abs(cx - this.souloutplus$lastCameraChunkX) > viewDistance

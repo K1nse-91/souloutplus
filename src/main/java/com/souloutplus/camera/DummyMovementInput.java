@@ -1,23 +1,28 @@
 package com.souloutplus.camera;
 
+import com.souloutplus.config.Configs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+
 public class DummyMovementInput extends ClientInput {
     private final Minecraft mc = Minecraft.getInstance();
 
     @Override
     public void tick() {
+        boolean shiftPassthrough = Configs.Placement.SHIFT_PASSTHROUGH.getBooleanValue()
+                && mc.options.keyShift.isDown();
         this.keyPresses = new Input(
                 false,  // forward
                 false,  // backward
                 false,  // left
                 false,  // right
                 false,  // jump
-                mc.options.keyShift.isDown(),  // shift ← 真实按键
+                shiftPassthrough,  // shift ← 真实按键
                 false   // sprint
         );
-        super.moveVector = net.minecraft.world.phys.Vec2.ZERO;
+        super.moveVector = Vec2.ZERO;
         super.tick();
     }
 
@@ -27,9 +32,10 @@ public class DummyMovementInput extends ClientInput {
     }
 
     @Override
-    public net.minecraft.world.phys.Vec2 getMoveVector() {
-        return net.minecraft.world.phys.Vec2.ZERO;
+    public Vec2 getMoveVector() {
+        return Vec2.ZERO;
     }
+
     @Override
     public void makeJump() {
     }

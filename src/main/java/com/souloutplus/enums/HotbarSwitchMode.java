@@ -2,14 +2,15 @@ package com.souloutplus.enums;
 
 import fi.dy.masa.malilib.config.IConfigOptionListEntry;
 import fi.dy.masa.malilib.util.StringUtils;
-public enum PreviewStyle implements IConfigOptionListEntry {
-    WIREFRAME("wireframe"),
-    TRANSLUCENT("translucent"),
-    ARROW("arrow");
+
+public enum HotbarSwitchMode implements IConfigOptionListEntry {
+    NORMAL("normal"),
+    SCROLL_SPEED("scroll_speed"),
+    LOCKED("locked");
 
     private final String name;
 
-    PreviewStyle(String name) {
+    HotbarSwitchMode(String name) {
         this.name = name;
     }
 
@@ -20,7 +21,7 @@ public enum PreviewStyle implements IConfigOptionListEntry {
 
     @Override
     public String getDisplayName() {
-        return StringUtils.translate("souloutplus.enum.preview_style." + this.name);
+        return StringUtils.translate("souloutplus.enum.hotbar_switch_mode." + this.name);
     }
 
     @Override
@@ -32,7 +33,7 @@ public enum PreviewStyle implements IConfigOptionListEntry {
 
     @Override
     public IConfigOptionListEntry fromString(String value) {
-        for (PreviewStyle entry : values()) {
+        for (HotbarSwitchMode entry : values()) {
             if (entry.name.equals(value)) {
                 return entry;
             }

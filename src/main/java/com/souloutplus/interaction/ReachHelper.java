@@ -1,21 +1,23 @@
 package com.souloutplus.interaction;
 
-import com.souloutplus.SoulOutPlus;
 import com.souloutplus.config.Configs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+
 public final class ReachHelper {
     private static final Minecraft MC = Minecraft.getInstance();
     public static final int VANILLA_ATTRIBUTE_MAX = 64;
     private static int requestedValue = -1;
     private static int requestedEntityValue = -1;
-    private static int requestedTick;
     private static LocalPlayer requestedFor;
 
     private ReachHelper() {
     }
+
     public static void tick() {
         LocalPlayer player = MC.player;
         if (player == null || !MC.hasSingleplayerServer()) {
@@ -26,7 +28,10 @@ public final class ReachHelper {
             reset();
             return;
         }
-        double wantedBlock = Configs.Reach.PLACE_RANGE.getDoubleValue();
+        double wantedBlock = Math.max(
+                Configs.Reach.PLACE_RANGE.getDoubleValue(),
+                Configs.Reach.BREAK_RANGE.getDoubleValue()
+        );
         double wantedEntity = Configs.Reach.ENTITY_RANGE.getDoubleValue();
         if (player != requestedFor) {
             requestedFor = player;
@@ -37,18 +42,28 @@ public final class ReachHelper {
         requestRaise(Attributes.ENTITY_INTERACTION_RANGE, (int) Math.ceil(wantedEntity), false);
     }
 
-    private static void requestRaise(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-                                     int target, boolean isBlockRange) {
+    private static void requestRaise(Holder<Attribute> attribute, int target, boolean isBlockRange) {
         LocalPlayer player = MC.player;
-        if (player == null) return;
-        target = (int) Math.min(VANILLA_ATTRIBUTE_MAX, Math.max(target, 1));
+        if (player == null) {
+            return;
+        }
+        target = Math.min(VANILLA_ATTRIBUTE_MAX, Math.max(target, 1));
         AttributeInstance attr = player.getAttribute(attribute);
-        if (attr == null || attr.getBaseValue() >= target) return;
+        if (attr == null || attr.getBaseValue() >= target) {
+            return;
+        }
         int lastRequested = isBlockRange ? requestedValue : requestedEntityValue;
-        if (lastRequested == target) return;
-        if (player.connection.getCommands().getRoot().getChild("attribute") == null) return;
-        if (isBlockRange) requestedValue = target; else requestedEntityValue = target;
-        requestedTick = player.tickCount;
+        if (lastRequested == target) {
+            return;
+        }
+        if (player.connection.getCommands().getRoot().getChild("attribute") == null) {
+            return;
+        }
+        if (isBlockRange) {
+            requestedValue = target;
+        } else {
+            requestedEntityValue = target;
+        }
         String id = isBlockRange ? "minecraft:block_interaction_range" : "minecraft:entity_interaction_range";
         player.connection.sendCommand("attribute @s " + id + " base set " + target);
     }
@@ -57,15 +72,5 @@ public final class ReachHelper {
         requestedValue = -1;
         requestedEntityValue = -1;
         requestedFor = null;
-    }
-    public static double serverAllowance() {
-        if (!Configs.Reach.RESPECT_SERVER_CAP.getBooleanValue()) {
-            return VANILLA_ATTRIBUTE_MAX;
-        }
-        LocalPlayer player = MC.player;
-        if (player != null && MC.hasSingleplayerServer()) {
-            return player.blockInteractionRange();
-        }
-        return 4.5;
     }
 }

@@ -1,6 +1,8 @@
 package com.souloutplus.camera;
 
+import com.souloutplus.SoulOutPlus;
 import com.souloutplus.config.Configs;
+import com.souloutplus.interaction.SoulInteractionHandler;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -8,7 +10,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Locale;
+
 public final class CameraState {
     private static final Minecraft MC = Minecraft.getInstance();
 
@@ -17,7 +23,10 @@ public final class CameraState {
     private static boolean originalCameraWasPlayer;
     private static boolean cullChunksOriginal;
     private static Vec3 rememberedPos;
-    private static float rememberedYaw, rememberedPitch;
+    private static float rememberedYaw;
+    private static float rememberedPitch;
+    private static Vec3 velocity = Vec3.ZERO;
+    private static float lastPlayerHealth = -1F;
 
     private static boolean soulOut;
 
@@ -26,6 +35,10 @@ public final class CameraState {
 
     public static boolean isSoulOut() {
         return soulOut;
+    }
+
+    public static boolean isActive() {
+        return soulOut && camera != null;
     }
 
     public static CameraEntity getCamera() {
@@ -43,16 +56,14 @@ public final class CameraState {
     private static void createCamera() {
         LocalPlayer player = MC.player;
         if (player == null || MC.level == null) {
-            com.souloutplus.SoulOutPlus.LOGGER.warn("createCamera skipped: player/level null");
+            SoulOutPlus.LOGGER.warn("createCamera skipped: player/level null");
             return;
         }
 
         if (MC.getCameraEntity() != player) {
-            com.souloutplus.SoulOutPlus.LOGGER.warn("createCamera blocked: camera entity = {}",
-                    MC.getCameraEntity());
+            SoulOutPlus.LOGGER.warn("createCamera blocked: camera entity = {}", MC.getCameraEntity());
             if (Configs.Generic.CONFLICT_GUARD.getBooleanValue()) {
-                player.sendSystemMessage(
-                        Component.translatable("souloutplus.message.conflict_guard"));
+                player.sendSystemMessage(Component.translatable("souloutplus.message.conflict_guard"));
             }
             return;
         }
@@ -62,7 +73,7 @@ public final class CameraState {
         ClientLevel level = MC.level;
 
         camera = new CameraEntity(MC, level, MC.getConnection(), stats, recipeBook,
-                net.minecraft.world.entity.player.Input.EMPTY, player.chatAbilities());
+                Input.EMPTY, player.chatAbilities());
         originalCameraEntity = MC.getCameraEntity();
         originalCameraWasPlayer = originalCameraEntity == player;
         cullChunksOriginal = MC.smartCull;
@@ -73,16 +84,21 @@ public final class CameraState {
         double y = player.getY();
         double z = player.getZ();
         if (Configs.Generic.REMEMBER_CAMERA_POS.getBooleanValue() && rememberedPos != null) {
-            x = rememberedPos.x; y = rememberedPos.y; z = rememberedPos.z;
-            yaw = rememberedYaw; pitch = rememberedPitch;
+            x = rememberedPos.x;
+            y = rememberedPos.y;
+            z = rememberedPos.z;
+            yaw = rememberedYaw;
+            pitch = rememberedPitch;
         }
         camera.snapTo(x, y, z, yaw, pitch);
+        velocity = Vec3.ZERO;
+        lastPlayerHealth = player.getHealth();
 
         MC.setCameraEntity(camera);
         MC.smartCull = false;
         soulOut = true;
 
-        com.souloutplus.SoulOutPlus.LOGGER.info("soul out: camera created at [{}, {}, {}] yaw={} pitch={}",
+        SoulOutPlus.LOGGER.debug("soul out: camera created at [{}, {}, {}] yaw={} pitch={}",
                 x, y, z, yaw, pitch);
         player.sendOverlayMessage(Component.translatable("souloutplus.message.soul_out"));
     }
@@ -100,30 +116,61 @@ public final class CameraState {
                 player.setNoGravity(false);
                 player.noPhysics = false;
                 player.setOnGround(true);
-                player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                player.setDeltaMovement(Vec3.ZERO);
                 player.fallDistance = 0;
             }
         }
         originalCameraEntity = null;
         camera = null;
+        velocity = Vec3.ZERO;
+        lastPlayerHealth = -1F;
         soulOut = false;
+        SoulInteractionHandler.reset();
         if (MC.player != null) {
             MC.player.sendOverlayMessage(Component.translatable("souloutplus.message.soul_in"));
         }
     }
+
     public static void forceRemove() {
         if (isSoulOut()) {
             removeCamera();
         }
         rememberedPos = null;
     }
+
+    public static void safetyTick() {
+        if (!isActive() || MC.player == null || !Configs.Generic.AUTO_RETURN_ON_DAMAGE.getBooleanValue()) {
+            return;
+        }
+        LocalPlayer player = MC.player;
+        float health = player.getHealth();
+        if (lastPlayerHealth < 0F) {
+            lastPlayerHealth = health;
+            return;
+        }
+        boolean damaged = health < lastPlayerHealth || player.hurtTime == 10;
+        lastPlayerHealth = health;
+        double minHealth = Configs.Generic.AUTO_RETURN_MIN_HEALTH.getDoubleValue();
+        if (damaged && health <= minHealth) {
+            removeCamera();
+            player.sendOverlayMessage(Component.translatable(
+                    "souloutplus.message.auto_return_damage",
+                    String.format(Locale.ROOT, "%.1f", health)
+            ));
+        }
+    }
+
     public static void movementTick() {
-        if (!isSoulOut() || camera == null || MC.player == null) return;
+        if (!isActive() || MC.player == null) {
+            return;
+        }
 
         var options = MC.options;
         double speed = Configs.Generic.CAMERA_SPEED.getDoubleValue() * 0.7;
 
-        double forward = 0, strafe = 0, up = 0;
+        double forward = 0;
+        double strafe = 0;
+        double up = 0;
         if (options.keyUp.isDown()) forward += 1;
         if (options.keyDown.isDown()) forward -= 1;
         if (options.keyLeft.isDown()) strafe += 1;
@@ -134,16 +181,20 @@ public final class CameraState {
 
         camera.updateLastTickPosition();
         double scaled = sprinting ? speed * 3 : speed;
-        if (!Configs.Generic.CAMERA_INERTIA.getBooleanValue()) {
-            camera.applyMotion(forward, up, strafe, scaled);
-        } else {
-            camera.applyMotion(forward * 0.6, up * 0.6, strafe * 0.6, scaled);
-        }
+        Vec3 wish = camera.toWorldMotion(forward, up, strafe, scaled);
+        velocity = Configs.Generic.CAMERA_INERTIA.getBooleanValue()
+                ? velocity.scale(0.6).add(wish.scale(0.4))
+                : wish;
+        camera.moveBy(velocity);
     }
+
     public static void teleportToBody() {
-        if (camera == null || MC.player == null) return;
+        if (camera == null || MC.player == null) {
+            return;
+        }
         float yaw = MC.player.getYRot();
         float pitch = MC.player.getXRot();
         camera.snapTo(MC.player.getX(), MC.player.getY(), MC.player.getZ(), yaw, pitch);
+        velocity = Vec3.ZERO;
     }
 }

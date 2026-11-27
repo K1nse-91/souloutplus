@@ -1,5 +1,6 @@
 package com.souloutplus.mixin;
 
+import com.souloutplus.camera.CameraEntity;
 import com.souloutplus.camera.CameraState;
 import com.souloutplus.camera.DummyMovementInput;
 import net.minecraft.client.player.ClientInput;
@@ -9,6 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
 @Mixin(LocalPlayer.class)
 public abstract class MixinLocalPlayer {
     @Unique
@@ -19,7 +21,7 @@ public abstract class MixinLocalPlayer {
     @Inject(method = "tick", at = @At("HEAD"))
     private void souloutplus$onTickHead(CallbackInfo ci) {
         LocalPlayer self = (LocalPlayer) (Object) this;
-        if (CameraState.isSoulOut()) {
+        if (!(self instanceof CameraEntity) && CameraState.isActive()) {
             CameraState.movementTick();
             if (this.souloutplus$realInput == null) {
                 this.souloutplus$realInput = self.input;
