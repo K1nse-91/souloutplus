@@ -29,6 +29,7 @@
     "MixinMinecraft",
     "MixinMouseHandler",
     "MixinInventory",
+    "MixinMiniHudEntitiesHandler",
     "malilib.MixinConfigBase"
   ],
   "injectors": {

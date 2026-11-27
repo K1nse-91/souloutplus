@@ -13,6 +13,7 @@ import java.util.Set;
 public class SoulOutPlusMixinPlugin implements IMixinConfigPlugin {
     private boolean hasLevelExtractor;
     private boolean hasItemActivation;
+    private boolean hasMiniHud;
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -21,6 +22,8 @@ public class SoulOutPlusMixinPlugin implements IMixinConfigPlugin {
                 && loader.getResource("net/minecraft/client/renderer/extract/LevelExtractor.class") != null;
         this.hasItemActivation = loader != null
                 && loader.getResource("net/minecraft/client/player/ItemActivation.class") != null;
+        this.hasMiniHud = loader != null
+                && loader.getResource("fi/dy/masa/minihud/network/ServuxEntitiesHandler.class") != null;
     }
 
     @Override
@@ -39,6 +42,7 @@ public class SoulOutPlusMixinPlugin implements IMixinConfigPlugin {
             case "MixinGameRendererHand" -> !this.hasItemActivation;
             case "MixinScreenEffectRenderer" -> this.hasLevelExtractor && !this.hasItemActivation;
             case "MixinGameRendererHand263", "MixinScreenEffect263" -> this.hasItemActivation;
+            case "MixinMiniHudEntitiesHandler" -> this.hasMiniHud;
             default -> true;
         };
     }
