@@ -1,5 +1,6 @@
 package com.souloutplus.render;
 
+import com.souloutplus.compat.McCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen;
@@ -66,7 +67,7 @@ public final class ReadOnlyContainerScreen {
         if (activeReadOnlyScreen == null) {
             return false;
         }
-        if (mc == null || mc.gui.screen() != activeReadOnlyScreen) {
+        if (mc == null || McCompat.getScreen(mc) != activeReadOnlyScreen) {
             clearState();
             return false;
         }
@@ -93,7 +94,7 @@ public final class ReadOnlyContainerScreen {
     public static void close(Minecraft mc) {
         clearState();
         if (mc != null) {
-            mc.gui.setScreen(null);
+            McCompat.setScreen(mc, null);
         }
     }
 
@@ -130,7 +131,7 @@ public final class ReadOnlyContainerScreen {
         activeContainer = handle.container;
         activeFurnaceData = handle.furnaceData;
         activePrimaryIsFirstHalf = handle.primaryIsFirstHalf;
-        mc.gui.setScreen(handle.screen);
+        McCompat.setScreen(mc, handle.screen);
     }
 
     public static void refresh(

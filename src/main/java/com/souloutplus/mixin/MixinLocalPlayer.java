@@ -1,8 +1,8 @@
 package com.souloutplus.mixin;
 
-import com.souloutplus.camera.CameraEntity;
 import com.souloutplus.camera.CameraState;
 import com.souloutplus.camera.DummyMovementInput;
+import com.souloutplus.camera.SoulCameraEntity;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +21,7 @@ public abstract class MixinLocalPlayer {
     @Inject(method = "tick", at = @At("HEAD"))
     private void souloutplus$onTickHead(CallbackInfo ci) {
         LocalPlayer self = (LocalPlayer) (Object) this;
-        if (!(self instanceof CameraEntity) && CameraState.isActive()) {
+        if (!(self instanceof SoulCameraEntity) && CameraState.isActive()) {
             CameraState.movementTick();
             if (this.souloutplus$realInput == null) {
                 this.souloutplus$realInput = self.input;

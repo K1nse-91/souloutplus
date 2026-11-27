@@ -1,7 +1,7 @@
 package com.souloutplus.mixin;
 
-import com.souloutplus.camera.CameraEntity;
 import com.souloutplus.camera.CameraState;
+import com.souloutplus.camera.SoulCameraEntity;
 import com.souloutplus.config.Configs;
 import com.souloutplus.enums.CrosshairSource;
 import com.souloutplus.interaction.InteractionGuard;
@@ -56,9 +56,10 @@ public abstract class MixinMinecraft {
 
         var snapKey = Configs.Hotkeys.SNAP_AIM.getKeybind();
         if (snapKey != null && snapKey.isKeybindHeld()) {
-            CameraEntity camera = CameraState.getCamera();
-            float snappedYaw = Mth.wrapDegrees(Math.round(camera.getYRot() / 90F) * 90F);
-            camera.setCameraRotations(snappedYaw, souloutplus$snapPitch(camera.getXRot()));
+            SoulCameraEntity camera = CameraState.getSoulCamera();
+            LocalPlayer camPlayer = camera.asPlayer();
+            float snappedYaw = Mth.wrapDegrees(Math.round(camPlayer.getYRot() / 90F) * 90F);
+            camera.setCameraRotations(snappedYaw, souloutplus$snapPitch(camPlayer.getXRot()));
         }
     }
 

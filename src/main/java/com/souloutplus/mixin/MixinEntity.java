@@ -1,7 +1,7 @@
 package com.souloutplus.mixin;
 
-import com.souloutplus.camera.CameraEntity;
 import com.souloutplus.camera.CameraState;
+import com.souloutplus.camera.SoulCameraEntity;
 import com.souloutplus.enums.CrosshairSource;
 import com.souloutplus.interaction.InteractionGuard;
 import net.minecraft.client.player.LocalPlayer;
@@ -17,22 +17,22 @@ public abstract class MixinEntity {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void souloutplus$routeTurnToSoul(double yawChange, double pitchChange, CallbackInfo ci) {
         Object self = this;
-        if (!(self instanceof LocalPlayer) || self instanceof CameraEntity || !CameraState.isActive()) {
+        if (!(self instanceof LocalPlayer) || self instanceof SoulCameraEntity || !CameraState.isActive()) {
             return;
         }
         if (InteractionGuard.source() == CrosshairSource.BODY) {
             return;
         }
-        CameraState.getCamera().updateCameraRotations((float) yawChange, (float) pitchChange);
+        CameraState.getSoulCamera().updateCameraRotations((float) yawChange, (float) pitchChange);
         ci.cancel();
     }
 
     @Inject(method = "turn", at = @At("TAIL"))
     private void souloutplus$syncBodyTurn(double yawChange, double pitchChange, CallbackInfo ci) {
         Object self = this;
-        if (self instanceof LocalPlayer p && !(self instanceof CameraEntity) && CameraState.isActive()
+        if (self instanceof LocalPlayer p && !(self instanceof SoulCameraEntity) && CameraState.isActive()
                 && InteractionGuard.source() == CrosshairSource.BODY) {
-            CameraState.getCamera().setCameraRotations(p.getYRot(), p.getXRot());
+            CameraState.getSoulCamera().setCameraRotations(p.getYRot(), p.getXRot());
         }
     }
 }

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AbstractContainerScreen.class)
 public abstract class MixinAbstractContainerScreen {
 
-    @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
     private void souloutplus$blockReadOnlySlotClick(Slot slot, int slotId, int mouseButton, ContainerInput type, CallbackInfo ci) {
         if (ReadOnlyContainerScreen.isReadOnly(this)) {
             ci.cancel();

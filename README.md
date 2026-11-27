@@ -36,18 +36,19 @@
   - 支持「正常切换」「滚轮调飞行速度（数字键仍可切快捷栏）」「锁定物品栏」三种模式
 - **交互细节与合规保护**：
   - 集成水桶/熔岩桶瞄准优化、原版每 tick 操作频率限制，以及其它自由视角模组占用相机时的冲突守卫提示
+- **Minecraft 26.1–26.3 单包全版本通用**：
+  - 通过 Mixin 插件（`SoulOutPlusMixinPlugin`）与运行时适配桥自动识别 `26.1`（`Gui`/`LevelRenderer`）、`26.2`（`Hud`/`LevelExtractor`）与 `26.3`（`ItemActivation`、`PlayerRenderState` 手部/水下遮罩渲染管线），单个 JAR 即可同时兼容 `26.1`、`26.1.1`、`26.1.2`、`26.2`、`26.3`
 
 ## 环境要求
 
-- Minecraft **26.2**（不混淆时代：Mojang 官方类名、无 intermediary、Java 25）
+- Minecraft **26.1 – 26.3**（`26.1`、`26.1.1`、`26.1.2`、`26.2`、`26.3`，Java 25）
 - Fabric Loader ≥ 0.18.0
-- **MaLiLib** ≥ 0.29（26.2 线 0.29.x）
+- **MaLiLib** ≥ 0.28（按游戏版本匹配对应 0.28.x / 0.29.x / 0.30.x）
 - Fabric API
 - ModMenu（可选）
 - Servux（可选，用于多人服远程/遮挡容器只读实时查看；装有 MiniHUD / Litematica 时也可协同工作）
 
 > 旧版本 **1.21.9 / 1.21.10 / 1.21.11**（混淆+intermediary 时代）的构建线在 [`1.21.11` 分支](https://github.com/Damomo11/souloutplus/tree/1.21.11)。
-> 26.1 的渲染结构与 26.2 不同（`LevelRenderer.renderLevel` → `LevelExtractor`/`Hud`），单 jar 不跨 26.1/26.2，需要时按同样方式另起构建线。
 
 ## 安装与热键
 

@@ -1,11 +1,14 @@
 package com.souloutplus.camera;
 
 import com.souloutplus.SoulOutPlus;
+import com.souloutplus.compat.McCompat;
 import com.souloutplus.config.Configs;
 import com.souloutplus.interaction.SoulInteractionHandler;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.chat.ChatAbilities;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.StatsCounter;
@@ -18,7 +21,7 @@ import java.util.Locale;
 public final class CameraState {
     private static final Minecraft MC = Minecraft.getInstance();
 
-    private static CameraEntity camera;
+    private static SoulCameraEntity camera;
     private static Entity originalCameraEntity;
     private static boolean originalCameraWasPlayer;
     private static boolean cullChunksOriginal;
@@ -41,7 +44,11 @@ public final class CameraState {
         return soulOut && camera != null;
     }
 
-    public static CameraEntity getCamera() {
+    public static LocalPlayer getCamera() {
+        return camera != null ? camera.asPlayer() : null;
+    }
+
+    public static SoulCameraEntity getSoulCamera() {
         return camera;
     }
 
@@ -51,6 +58,29 @@ public final class CameraState {
         } else {
             createCamera();
         }
+    }
+
+    private static SoulCameraEntity instantiateCamera(
+            Minecraft mc,
+            ClientLevel level,
+            ClientPacketListener connection,
+            StatsCounter stats,
+            ClientRecipeBook recipeBook,
+            Input input,
+            ChatAbilities chatAbilities
+    ) {
+        if (McCompat.isMc263()) {
+            try {
+                Class<?> cls = Class.forName("com.souloutplus.camera.CameraEntity263");
+                return (SoulCameraEntity) cls.getConstructor(
+                        Minecraft.class, ClientLevel.class, ClientPacketListener.class,
+                        StatsCounter.class, ClientRecipeBook.class, Input.class, ChatAbilities.class
+                ).newInstance(mc, level, connection, stats, recipeBook, input, chatAbilities);
+            } catch (Throwable t) {
+                throw new IllegalStateException("Failed to create MC 26.3 camera entity", t);
+            }
+        }
+        return new CameraEntity(mc, level, connection, stats, recipeBook, input, chatAbilities);
     }
 
     private static void createCamera() {
@@ -72,7 +102,7 @@ public final class CameraState {
         ClientRecipeBook recipeBook = player.getRecipeBook();
         ClientLevel level = MC.level;
 
-        camera = new CameraEntity(MC, level, MC.getConnection(), stats, recipeBook,
+        camera = instantiateCamera(MC, level, MC.getConnection(), stats, recipeBook,
                 Input.EMPTY, player.chatAbilities());
         originalCameraEntity = MC.getCameraEntity();
         originalCameraWasPlayer = originalCameraEntity == player;
@@ -94,7 +124,7 @@ public final class CameraState {
         velocity = Vec3.ZERO;
         lastPlayerHealth = player.getHealth();
 
-        MC.setCameraEntity(camera);
+        MC.setCameraEntity(camera.asPlayer());
         MC.smartCull = false;
         soulOut = true;
 
@@ -107,9 +137,10 @@ public final class CameraState {
         if (MC.level != null && camera != null) {
             MC.setCameraEntity(originalCameraWasPlayer ? MC.player : originalCameraEntity);
             MC.smartCull = cullChunksOriginal;
-            rememberedPos = new Vec3(camera.getX(), camera.getY(), camera.getZ());
-            rememberedYaw = camera.getYRot();
-            rememberedPitch = camera.getXRot();
+            LocalPlayer camPlayer = camera.asPlayer();
+            rememberedPos = new Vec3(camPlayer.getX(), camPlayer.getY(), camPlayer.getZ());
+            rememberedYaw = camPlayer.getYRot();
+            rememberedPitch = camPlayer.getXRot();
 
             LocalPlayer player = MC.player;
             if (player != null) {

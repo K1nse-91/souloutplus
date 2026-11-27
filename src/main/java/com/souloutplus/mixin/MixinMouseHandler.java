@@ -1,6 +1,7 @@
 package com.souloutplus.mixin;
 
 import com.souloutplus.camera.CameraState;
+import com.souloutplus.compat.McCompat;
 import com.souloutplus.config.Configs;
 import com.souloutplus.enums.HotbarSwitchMode;
 import net.minecraft.client.Minecraft;
@@ -25,7 +26,7 @@ public abstract class MixinMouseHandler {
 
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void souloutplus$handleSoulScroll(long window, double xOffset, double yOffset, CallbackInfo ci) {
-        if (window != this.minecraft.getWindow().handle() || this.minecraft.gui.screen() != null) {
+        if (window != this.minecraft.getWindow().handle() || McCompat.getScreen(this.minecraft) != null) {
             return;
         }
         if (!CameraState.isActive() || this.minecraft.player == null) {

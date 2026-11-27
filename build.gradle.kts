@@ -7,9 +7,29 @@ fun prop(name: String): String = project.property(name).toString()
 
 val mc = prop("minecraft_version")
 
-version = "${prop("mod.version")}+$mc"
+version = "${prop("mod.version")}+26.1-26.3"
 group = prop("mod.group")
 base { archivesName.set(prop("mod.id")) }
+
+sourceSets {
+    val main = named("main").get()
+    val stubs261 = create("stubs261") {
+        java.setSrcDirs(listOf("src/stubs261/java"))
+        compileClasspath = main.compileClasspath
+    }
+    val mc261 = create("mc261") {
+        java.setSrcDirs(listOf("src/mc261/java"))
+        compileClasspath = stubs261.output + main.output + main.compileClasspath
+    }
+    val stubs263 = create("stubs263") {
+        java.setSrcDirs(listOf("src/stubs263/java"))
+        compileClasspath = main.compileClasspath
+    }
+    val mc263 = create("mc263") {
+        java.setSrcDirs(listOf("src/mc263/java"))
+        compileClasspath = stubs263.output + main.output + main.compileClasspath
+    }
+}
 
 repositories {
     mavenCentral()
@@ -46,6 +66,11 @@ java {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(25)
+}
+
+tasks.named<Jar>("jar") {
+    from(sourceSets["mc261"].output)
+    from(sourceSets["mc263"].output)
 }
 
 tasks.processResources {

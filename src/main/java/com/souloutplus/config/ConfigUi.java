@@ -2,6 +2,7 @@ package com.souloutplus.config;
 
 import com.google.common.collect.ImmutableList;
 import com.souloutplus.SoulOutPlus;
+import com.souloutplus.compat.McCompat;
 import com.souloutplus.config.Configs.Generic;
 import com.souloutplus.config.Configs.Hotkeys;
 import com.souloutplus.config.Configs.Placement;
@@ -32,7 +33,7 @@ public class ConfigUi extends GuiConfigsBase {
     }
 
     public ConfigUi() {
-        this(Minecraft.getInstance().gui.screen());
+        this(McCompat.getScreen(Minecraft.getInstance()));
     }
 
     private static String modVersion() {
@@ -43,7 +44,7 @@ public class ConfigUi extends GuiConfigsBase {
     }
 
     public static void refresh() {
-        if (Minecraft.getInstance().gui.screen() instanceof ConfigUi gui) {
+        if (McCompat.getScreen(Minecraft.getInstance()) instanceof ConfigUi gui) {
             gui.initGui();
         }
     }

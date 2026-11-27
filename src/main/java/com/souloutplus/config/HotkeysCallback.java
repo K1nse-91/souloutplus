@@ -2,6 +2,7 @@ package com.souloutplus.config;
 
 import com.souloutplus.SoulOutPlus;
 import com.souloutplus.camera.CameraState;
+import com.souloutplus.compat.McCompat;
 import net.minecraft.client.Minecraft;
 
 public class HotkeysCallback {
@@ -24,7 +25,7 @@ public class HotkeysCallback {
         Configs.Hotkeys.OPEN_CONFIG.getKeybind().setCallback((action, keybind) -> {
             SoulOutPlus.LOGGER.debug("hotkey: openConfigGui pressed");
             if (client.player != null && client.level != null) {
-                client.gui.setScreen(new ConfigUi());
+                McCompat.setScreen(client, new ConfigUi());
             }
             return true;
         });
