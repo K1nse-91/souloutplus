@@ -40,9 +40,14 @@ public final class HudRenderGuard {
         return CameraState.isActive() && !Configs.Render.SHOW_STATUS_BARS.getBooleanValue();
     }
 
+    public static boolean shouldShowBodyInstead() {
+        return CameraState.isActive()
+                && Configs.Render.SHOW_BODY.getBooleanValue()
+                && Minecraft.getInstance().player != null;
+    }
+
     public static Entity resolveBodyEntityForRender(Camera camera) {
-        if (CameraState.isActive() && Configs.Render.SHOW_BODY.getBooleanValue()
-                && Minecraft.getInstance().player != null) {
+        if (shouldShowBodyInstead()) {
             return Minecraft.getInstance().player;
         }
         return camera.entity();
