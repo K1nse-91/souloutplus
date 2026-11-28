@@ -117,8 +117,8 @@ public final class SoulSneak {
         if (commandSent) {
             return true;
         }
-        if (client == null || client.player == null || client.player.input == null
-                || client.player.input.keyPresses == null) {
+        if (client == null || client.player == null || client.player.isPassenger()
+                || client.player.input == null || client.player.input.keyPresses == null) {
             return false;
         }
         ClientPacketListener conn = client.getConnection();

@@ -102,10 +102,8 @@ public final class SoulFacing {
         player.xRotO = saved.xRotO();
         player.setYHeadRot(saved.headYaw());
         player.setYBodyRot(saved.bodyYaw());
-        player.xBob = saved.xBob();
-        player.yBob = saved.yBob();
-        player.xBobO = saved.xBobO();
-        player.yBobO = saved.yBobO();
+        player.xBob = player.xBobO = saved.pitch();
+        player.yBob = player.yBobO = saved.yaw();
 
         restorePending = Configs.Placement.WAIT_SERVER_HEAD.getBooleanValue();
         if (restorePending) {

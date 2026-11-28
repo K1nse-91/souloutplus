@@ -18,4 +18,11 @@ public abstract class MixinGameRenderer {
             ci.cancel();
         }
     }
+
+    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
+    private void souloutplus$disableSoulHurtBob(CameraRenderState cameraRenderState, PoseStack poseStack, CallbackInfo ci) {
+        if (CameraState.isActive()) {
+            ci.cancel();
+        }
+    }
 }

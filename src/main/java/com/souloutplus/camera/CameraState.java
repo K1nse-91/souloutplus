@@ -44,6 +44,10 @@ public final class CameraState {
         return soulOut && camera != null;
     }
 
+    public static boolean originalCameraWasPlayer() {
+        return originalCameraWasPlayer;
+    }
+
     public static LocalPlayer getCamera() {
         return camera != null ? camera.asPlayer() : null;
     }
@@ -121,6 +125,8 @@ public final class CameraState {
             pitch = rememberedPitch;
         }
         camera.snapTo(x, y, z, yaw, pitch);
+        player.xBob = player.xBobO = player.getXRot();
+        player.yBob = player.yBobO = player.getYRot();
         velocity = Vec3.ZERO;
         lastPlayerHealth = player.getHealth();
 
@@ -141,17 +147,9 @@ public final class CameraState {
             rememberedPos = new Vec3(camPlayer.getX(), camPlayer.getY(), camPlayer.getZ());
             rememberedYaw = camPlayer.getYRot();
             rememberedPitch = camPlayer.getXRot();
-
-            LocalPlayer player = MC.player;
-            if (player != null) {
-                player.setNoGravity(false);
-                player.noPhysics = false;
-                player.setOnGround(true);
-                player.setDeltaMovement(Vec3.ZERO);
-                player.fallDistance = 0;
-            }
         }
         originalCameraEntity = null;
+        originalCameraWasPlayer = false;
         camera = null;
         velocity = Vec3.ZERO;
         lastPlayerHealth = -1F;
