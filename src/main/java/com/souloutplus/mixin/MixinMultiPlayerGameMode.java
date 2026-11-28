@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.souloutplus.camera.CameraState;
 import com.souloutplus.config.Configs;
+import com.souloutplus.interaction.BucketAim;
 import com.souloutplus.interaction.ClickRateLimiter;
 import com.souloutplus.interaction.ContainerPreview;
 import com.souloutplus.interaction.InteractionGuard;
@@ -19,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -74,11 +76,15 @@ public abstract class MixinMultiPlayerGameMode {
             return InteractionResult.PASS;
         }
         Minecraft client = Minecraft.getInstance();
+        boolean isBucket = player.getItemInHand(hand).getItem() instanceof BucketItem;
+        if (player.getItemInHand(hand).is(Items.BUCKET) && BucketAim.hasCloserFluidSource(client, hit)) {
+            return InteractionResult.PASS;
+        }
         if (ContainerPreview.tryOpenReadOnly(client, player, hit)) {
             return InteractionResult.CONSUME;
         }
         if (InteractionGuard.isOutsideSoulBlockRange(hit.getBlockPos(), false)) {
-            return player.getItemInHand(hand).is(Items.BUCKET) ? InteractionResult.PASS : InteractionResult.FAIL;
+            return isBucket ? InteractionResult.PASS : InteractionResult.FAIL;
         }
         if (!ClickRateLimiter.allowPlace(player)) {
             return InteractionResult.FAIL;

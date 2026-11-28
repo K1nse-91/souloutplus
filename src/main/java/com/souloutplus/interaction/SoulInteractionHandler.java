@@ -5,7 +5,6 @@ import com.souloutplus.enums.CrosshairSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.BucketItem;
-import net.minecraft.world.item.Items;
 
 /**
  * Facade coordinating soul-camera facing, sneak passthrough, bucket aim, and rate limiting.
@@ -28,7 +27,7 @@ public final class SoulInteractionHandler {
 
     public static boolean beginItemUse(Minecraft client, InteractionHand hand) {
         if (isActive(client) && client.player.getItemInHand(hand).getItem() instanceof BucketItem bucket) {
-            if (!BucketAim.aim(client, bucket == Items.BUCKET)) {
+            if (!BucketAim.aim(client, hand, bucket)) {
                 return false;
             }
         } else {
