@@ -17,7 +17,7 @@ public class CameraEntity extends LocalPlayer implements SoulCameraEntity {
                         StatsCounter stats, ClientRecipeBook recipeBook,
                         Input input, ChatAbilities chatAbilities) {
         super(minecraft, level, connection, stats, recipeBook, input, false, chatAbilities);
-        this.noPhysics = true;
+        CameraEntityLogic.initializeCamera(this, level);
     }
 
     @Override

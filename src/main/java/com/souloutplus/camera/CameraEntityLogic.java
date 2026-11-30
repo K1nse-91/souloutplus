@@ -1,14 +1,40 @@
 package com.souloutplus.camera;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
- * Shared movement and rotation logic for {@link SoulCameraEntity} implementations.
+ * Shared initialization, movement, and rotation logic for {@link SoulCameraEntity} implementations.
  */
 public final class CameraEntityLogic {
+    private static final int INITIAL_CAMERA_ID = -1_000_000;
+    private static final AtomicInteger CAMERA_ENTITY_ID = new AtomicInteger(INITIAL_CAMERA_ID);
+
     private CameraEntityLogic() {
+    }
+
+    /**
+     * Configures client-only physics and assigns a unique non-zero negative entity ID
+     * so renderers/mods (e.g. Iris) inspecting camera entity IDs never throw.
+     */
+    public static void initializeCamera(LocalPlayer camera, ClientLevel level) {
+        camera.noPhysics = true;
+        int id = CAMERA_ENTITY_ID.getAndDecrement();
+        for (int i = 0; i < 1024 && (id == 0 || (level != null && level.getEntity(id) != null)); i++) {
+            id = CAMERA_ENTITY_ID.getAndDecrement();
+            if (id >= 0) {
+                CAMERA_ENTITY_ID.set(INITIAL_CAMERA_ID);
+                id = CAMERA_ENTITY_ID.getAndDecrement();
+            }
+        }
+        if (id == 0) {
+            id = INITIAL_CAMERA_ID;
+        }
+        camera.setId(id);
     }
 
     public static void setCameraRotations(LocalPlayer camera, float yaw, float pitch) {
