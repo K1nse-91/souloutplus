@@ -96,6 +96,14 @@ val checkWalking = tasks.register<JavaExec>("checkWalking") {
     dependsOn(tasks.named(walkingChecks.classesTaskName))
 }
 tasks.named("check") { dependsOn(checkWalking) }
+val checkHotkeys = tasks.register<JavaExec>("checkHotkeys") {
+    group = "verification"
+    description = "Check recovery from missed hotkey release events"
+    classpath = walkingChecks.runtimeClasspath
+    mainClass.set("com.souloutplus.config.HotkeyReleaseGuardTest")
+    dependsOn(tasks.named(walkingChecks.classesTaskName))
+}
+tasks.named("check") { dependsOn(checkHotkeys) }
 
 loom {
     runs {

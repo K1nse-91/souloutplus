@@ -2,6 +2,7 @@ package com.souloutplus;
 
 import com.souloutplus.camera.CameraState;
 import com.souloutplus.config.Configs;
+import com.souloutplus.config.InputHandler;
 import com.souloutplus.interaction.ReachHelper;
 import com.souloutplus.network.ServuxBlockEntityClient;
 import com.souloutplus.render.ReachHudRenderer;
@@ -22,6 +23,7 @@ public class InitHandler implements IInitializationHandler {
         TickHandler.getInstance().registerClientTickHandler(new IClientTickHandler() {
             @Override
             public void onClientTick(Minecraft mc) {
+                InputHandler.recoverReleasedHotkeys(mc.isWindowActive());
                 if (!ticked) {
                     ticked = true;
                     InputEventHandler.getKeybindManager().updateUsedKeys();

@@ -32,7 +32,8 @@
     "MixinMouseHandler",
     "MixinInventory",
     "MixinMiniHudEntitiesHandler",
-    "malilib.MixinConfigBase"
+    "malilib.MixinConfigBase",
+    "malilib.MixinKeybindMulti"
   ],
   "injectors": {
     "defaultRequire": 1
