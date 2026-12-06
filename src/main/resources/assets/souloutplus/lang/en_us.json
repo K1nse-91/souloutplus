@@ -98,5 +98,15 @@
   "souloutplus.hud.soul_badge": "§d<soul out>",
 
   "hotkeys.souloutplus.category": "Soul Out Plus",
-  "hotkeys.souloutplus.category.desc": "Soul Out Plus hotkeys"
+  "hotkeys.souloutplus.category.desc": "Soul Out Plus hotkeys",
+
+  "souloutplus.config.walkBodyToTarget": "Walk body to crosshair target",
+  "souloutplus.config.walkBodyToTarget.desc": "While soul-out, walk the body to the block under the soul crosshair. Press again to cancel. Routes within 64 blocks, with one-block steps; stops on damage, screens or obstruction. Unbound by default.",
+  "souloutplus.message.body_walk.started": "§7[§dSoul Out§7]§f Body walking to target. Press the hotkey again to cancel.",
+  "souloutplus.message.body_walk.cancelled": "§7[§dSoul Out§7]§f Body walking stopped.",
+  "souloutplus.message.body_walk.arrived": "§7[§dSoul Out§7]§a Body reached the target.",
+  "souloutplus.message.body_walk.blocked": "§7[§dSoul Out§7]§c Route blocked or timed out. Body stopped.",
+  "souloutplus.message.body_walk.no_target": "§7[§dSoul Out§7]§c Aim the soul crosshair at a block within 64 blocks.",
+  "souloutplus.message.body_walk.no_path": "§7[§dSoul Out§7]§c No safe walking route within 64 blocks. Select solid, full-block ground.",
+  "souloutplus.message.body_walk.unavailable": "§7[§dSoul Out§7]§c The body must be on land, outside vehicles, and not flying or swimming."
 }

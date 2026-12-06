@@ -12,6 +12,8 @@
     "MixinGameRenderer",
     "MixinGameRendererHand",
     "MixinGameRendererHand263",
+    "MixinHandStability",
+    "MixinHandStability263",
     "MixinLevelExtractor",
     "MixinLevelRenderBody",
     "MixinLevelRenderer261",

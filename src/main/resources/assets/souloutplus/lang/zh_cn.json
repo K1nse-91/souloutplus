@@ -98,5 +98,15 @@
   "souloutplus.hud.soul_badge": "§d<灵魂出窍中>",
 
   "hotkeys.souloutplus.category": "灵魂出窍 Plus",
-  "hotkeys.souloutplus.category.desc": "灵魂出窍 Plus 的热键"
+  "hotkeys.souloutplus.category.desc": "灵魂出窍 Plus 的热键",
+
+  "souloutplus.config.walkBodyToTarget": "本体走向准星目标",
+  "souloutplus.config.walkBodyToTarget.desc": "出窍时让本体自动步行到灵魂准星指向的方块，再按取消；支持64格内绕障与一格高差，受伤、打开界面或卡住时停止（默认未绑定）",
+  "souloutplus.message.body_walk.started": "§7[§d灵魂出窍§7]§f 本体开始走向目标，再按快捷键取消",
+  "souloutplus.message.body_walk.cancelled": "§7[§d灵魂出窍§7]§f 本体自动步行已停止",
+  "souloutplus.message.body_walk.arrived": "§7[§d灵魂出窍§7]§a 本体已到达目标",
+  "souloutplus.message.body_walk.blocked": "§7[§d灵魂出窍§7]§c 路线受阻或移动超时，本体已停止",
+  "souloutplus.message.body_walk.no_target": "§7[§d灵魂出窍§7]§c 请用灵魂准星瞄准64格内的方块",
+  "souloutplus.message.body_walk.no_path": "§7[§d灵魂出窍§7]§c 未找到64格内可步行的安全路线，请选择完整方块地面",
+  "souloutplus.message.body_walk.unavailable": "§7[§d灵魂出窍§7]§c 请让本体站在地面上，并退出载具、飞行或游泳状态"
 }

@@ -4,6 +4,7 @@ import com.souloutplus.SoulOutPlus;
 import com.souloutplus.compat.McCompat;
 import com.souloutplus.config.Configs;
 import com.souloutplus.interaction.SoulInteractionHandler;
+import com.souloutplus.movement.BodyWalkController;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -140,6 +141,7 @@ public final class CameraState {
     }
 
     private static void removeCamera() {
+        BodyWalkController.cancel();
         if (MC.level != null && camera != null) {
             MC.setCameraEntity(originalCameraWasPlayer ? MC.player : originalCameraEntity);
             MC.smartCull = cullChunksOriginal;

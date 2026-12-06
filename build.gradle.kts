@@ -84,6 +84,19 @@ tasks.processResources {
     filesMatching("fabric.mod.json") { expand(props) }
 }
 
+val walkingChecks = sourceSets.create("walkingChecks") {
+    compileClasspath = sourceSets["main"].output
+    runtimeClasspath = output + compileClasspath
+}
+val checkWalking = tasks.register<JavaExec>("checkWalking") {
+    group = "verification"
+    description = "Run dependency-free walking pathfinder regression checks"
+    classpath = walkingChecks.runtimeClasspath
+    mainClass.set("com.souloutplus.movement.WalkingPathfinderTest")
+    dependsOn(tasks.named(walkingChecks.classesTaskName))
+}
+tasks.named("check") { dependsOn(checkWalking) }
+
 loom {
     runs {
         named("client") {

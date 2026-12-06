@@ -39,9 +39,9 @@ public class SoulOutPlusMixinPlugin implements IMixinConfigPlugin {
                     !this.hasLevelExtractor;
             case "MixinLevelExtractor", "MixinLevelRenderBody", "MixinGuiCameraPlayer" ->
                     this.hasLevelExtractor;
-            case "MixinGameRendererHand" -> !this.hasItemActivation;
+            case "MixinGameRendererHand", "MixinHandStability" -> !this.hasItemActivation;
             case "MixinScreenEffectRenderer" -> this.hasLevelExtractor && !this.hasItemActivation;
-            case "MixinGameRendererHand263", "MixinScreenEffect263" -> this.hasItemActivation;
+            case "MixinGameRendererHand263", "MixinScreenEffect263", "MixinHandStability263" -> this.hasItemActivation;
             case "MixinMiniHudEntitiesHandler" -> this.hasMiniHud;
             default -> true;
         };

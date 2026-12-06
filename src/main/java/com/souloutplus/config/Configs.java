@@ -45,13 +45,14 @@ public class Configs implements IConfigHandler {
         public static final ConfigHotkey TOGGLE_SOUL = hotkey("toggleSoulOut").defaultStorageString("").build();
         public static final ConfigHotkey OPEN_CONFIG = hotkey("openConfigGui").defaultStorageString("").build();
         public static final ConfigHotkey RETURN_TO_BODY = hotkey("returnToBody").defaultStorageString("").build();
+        public static final ConfigHotkey WALK_BODY_TO_TARGET = hotkey("walkBodyToTarget").defaultStorageString("").build();
         public static final ConfigHotkey SNAP_AIM = hotkey("snapAim")
                 .defaultStorageString("")
                 .keybindSettings(KeybindSettings.PRESS_ALLOWEXTRA)
                 .build();
 
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
-                TOGGLE_SOUL, OPEN_CONFIG, RETURN_TO_BODY, SNAP_AIM
+                TOGGLE_SOUL, OPEN_CONFIG, RETURN_TO_BODY, WALK_BODY_TO_TARGET, SNAP_AIM
         );
     }
 
